@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 연구 노트 — 반년간의 기록</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    html.theme-dark {
+      --bg: #0A0A0B; --surface: #141416; --surface-hover: #1C1C20;
+      --border: rgba(255,255,255,0.06);
+      --text: #EDEDED; --text-secondary: #8A8A92;
+      --accent: #6366f1; --accent-secondary: #a855f7;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+      --glow: rgba(99,102,241,0.14);
+    }
+    html.theme-light {
+      --bg: #FAFAF8; --surface: #FFFFFF; --surface-hover: #F4F4F2;
+      --border: rgba(0,0,0,0.07);
+      --text: #16161a; --text-secondary: #6b6b74;
+      --accent: #4f46e5; --accent-secondary: #9333ea;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+      --glow: rgba(79,70,229,0.08);
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(900px 500px at 85% -5%, var(--glow), transparent 70%),
+        radial-gradient(700px 500px at 5% 10%, var(--glow), transparent 65%);
+    }
+
+    h1,h2,h3,h4 { color: var(--text); letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
+    .en { font-family: 'Inter', sans-serif; }
+    p,li,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 0 0 88px; position: relative; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+      padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px;
+      background: var(--surface); margin-bottom: 24px;
+    }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    /* ===== HERO ===== */
+    .hero { padding: 96px 0 64px; text-align: center; }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 900; line-height: 1.14; margin-bottom: 22px; }
+    .hero h1 .accent { color: var(--accent); }
+    .hero-sub { font-size: clamp(1.02rem, 2.1vw, 1.28rem); color: var(--text-secondary); max-width: 620px; margin: 0 auto; font-weight: 400; line-height: 1.65; }
+    .hero-meta { display: flex; justify-content: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+    .meta-pill { font-family: 'Inter',sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); padding: 7px 16px; border-radius: 100px; }
+
+    /* ===== CHAPTER LIST ===== */
+    .ch-list { display: flex; flex-direction: column; gap: 18px; margin-top: 12px; }
+    .ch-card {
+      display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 30px 32px;
+      text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .ch-card:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(0,0,0,0.16); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    .ch-num { font-family: 'Inter',sans-serif; font-size: 2.6rem; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--accent) 26%, transparent); }
+    .ch-card:nth-child(2) .ch-num { color: color-mix(in srgb, var(--warning) 40%, transparent); }
+    .ch-card:nth-child(3) .ch-num { color: color-mix(in srgb, #3987e5 55%, transparent); }
+    .ch-card:nth-child(4) .ch-num { color: color-mix(in srgb, var(--accent-secondary) 40%, transparent); }
+    .ch-body h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+    .ch-body p { font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6; }
+    .ch-arrow { flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all 0.25s ease; }
+    .ch-card:hover .ch-arrow { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateX(4px); }
+
+    /* ===== FOOTER NOTE ===== */
+    .hub-note { margin-top: 48px; text-align: center; }
+    .hub-note p { font-size: 0.9rem; color: var(--text-secondary); }
+
+    footer { text-align: center; padding: 40px 0 48px; color: var(--text-secondary); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+    /* ===== TOP NAV (hub variant — current page, no active pill) ===== */
+    .chapter-topnav { position: sticky; top: 3px; z-index: 9997; background: var(--surface); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topnav-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topnav-home { flex-shrink: 0; display: flex; align-items: center; gap: 8px; color: var(--accent); font-family: 'Inter',sans-serif; font-size: 0.82rem; font-weight: 700; }
+    .topnav-chapters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .topnav-chapters::-webkit-scrollbar { display: none; }
+    .topnav-pill { flex-shrink: 0; padding: 6px 14px; border-radius: 100px; font-family: 'Inter',sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; border: 1px solid transparent; white-space: nowrap; transition: all 0.15s; }
+    .topnav-pill:hover { background: var(--surface-hover); color: var(--text); }
+    @media (max-width: 640px) { .topnav-home span.lbl { display: none; } }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 62px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: all 0.2s; }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; backdrop-filter: blur(16px); }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 10000; }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-secondary)); width: 0; z-index: 10000; transition: width 0.1s linear; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px);} to {opacity:1; transform: translateY(0);} }
+    .animate { animation: fadeInUp 0.7s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.12s; }
+    .animate.delay-2 { animation-delay: 0.24s; }
+
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .viz-menu,.progress,.chapter-topnav { display:none !important; }
+      .ch-card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; }
+
+    @media (max-width: 640px) {
+      .ch-card { grid-template-columns: 56px 1fr; padding: 24px; }
+      .ch-arrow { display: none; }
+      .ch-num { font-size: 2rem; }
+    }
+    @media (max-width: 375px) { body { overflow-x: hidden; } .wrap { padding: 0 18px; } }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progressBar"></div>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <nav class="chapter-topnav" aria-label="챕터 내비게이션">
+    <div class="topnav-inner">
+      <span class="topnav-home" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="lbl">AI 연구 노트</span></span>
+      <div class="topnav-chapters">
+        <a href="https://claude.ai/code/artifact/683a422f-1679-4763-b93d-2ca0f6d5f60f" class="topnav-pill">Ch.01 이끄는 사람</a>
+        <a href="https://claude.ai/code/artifact/c01ac773-a981-4633-8b27-0702301533b5" class="topnav-pill">Ch.02 도구 생태계</a>
+        <a href="https://claude.ai/code/artifact/da20c7ab-0799-44a9-8931-07f5645937f2" class="topnav-pill">Ch.03 모델·에이전트</a>
+        <a href="https://claude.ai/code/artifact/9fb47460-0701-46d2-af3d-7c9dc482ec06" class="topnav-pill">Ch.04 지능형 에이전트</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" role="main">
+    <header class="hero wrap">
+      <div data-reveal><span class="eyebrow"><span class="dot"></span>AI Research Notes</span></div>
+      <h1 class="animate delay-1">AI 연구 노트<br><span class="accent">반년간의 기록</span></h1>
+      <p class="hero-sub animate delay-2">AI를 잘 쓰는 법부터 도구 생태계, 모델·에이전트 전략, 자율 에이전트 비교까지 — 6개월간의 실전 연구를 4개 챕터로 정리했다.</p>
+      <div class="hero-meta animate delay-2">
+        <span class="meta-pill">4개 챕터</span>
+        <span class="meta-pill">Claude Code 생태계</span>
+        <span class="meta-pill">2026</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="wrap">
+        <div class="ch-list">
+          <a href="https://claude.ai/code/artifact/683a422f-1679-4763-b93d-2ca0f6d5f60f" class="ch-card" data-reveal>
+            <div class="ch-num en">01</div>
+            <div class="ch-body">
+              <h2>AI 잘 활용하는 방법</h2>
+              <p>AI를 잘 쓰는 사람은 단순히 '시키는 사람'이 아니라 목적지까지 '이끄는 사람'이다. 실패 유형 3가지와, AI를 이끄는 4단계 워크플로우.</p>
+            </div>
+            <div class="ch-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </a>
+
+          <a href="https://claude.ai/code/artifact/c01ac773-a981-4633-8b27-0702301533b5" class="ch-card" data-reveal>
+            <div class="ch-num en">02</div>
+            <div class="ch-body">
+              <h2>AI를 팀처럼 활용하기 위한 도구들</h2>
+              <p>oh-my-claudecode · superpowers · Visualize 3단 조합과 Gstack·deep-interview 스킬로 완성하는 'AI 개발 원팀' 워크플로우와 퀵스타트 명령어.</p>
+            </div>
+            <div class="ch-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </a>
+
+          <a href="https://claude.ai/code/artifact/da20c7ab-0799-44a9-8931-07f5645937f2" class="ch-card" data-reveal>
+            <div class="ch-num en">03</div>
+            <div class="ch-body">
+              <h2>실전 AI 모델 스펙 비교와 최적의 에이전트 조합</h2>
+              <p>7개 모델의 가격·벤치마크 비교, OMC 멀티 에이전트 전략, Ollama Cloud 인프라 비용 최적화, OMC vs Paperclip 오케스트레이션 비교.</p>
+            </div>
+            <div class="ch-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </a>
+
+          <a href="https://claude.ai/code/artifact/9fb47460-0701-46d2-af3d-7c9dc482ec06" class="ch-card" data-reveal>
+            <div class="ch-num en">04</div>
+            <div class="ch-body">
+              <h2>지능형 에이전트 심층 비교 분석</h2>
+              <p>OpenClaw · Harness Agent · AutoGPT · Claude Remote Control을 통제권(Architecture)과 채널(Channel) 두 축으로 해부하고, 도구별 사용 시나리오를 정리.</p>
+            </div>
+            <div class="ch-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </a>
+        </div>
+
+        <div class="hub-note" data-reveal>
+          <p>각 챕터 상단의 내비게이션 바로 언제든 다른 챕터로 바로 이동할 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>AI 연구 노트 · Claude Code 생태계 · 반년간의 연구 기록</footer>
+  </main>
+
+  <script>
+    function toggleMenu() { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.toggle('open'); }
+    document.addEventListener('click', function(e){ if (!e.target.closest('.viz-menu')) { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t); currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('visible'); revealObserver.unobserve(e.target); } }); }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(function(el){ revealObserver.observe(el); });
+
+    var progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', function(){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    }, { passive: true });
+
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu'); menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n){ return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url; a.download = 'ai-research-hub.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+  </script>
+</body>
+</html>

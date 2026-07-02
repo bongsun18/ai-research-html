@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI를 이끄는 사람 — Director's Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES ===== */
+    html.theme-dark {
+      --bg: #0A0A0B; --surface: #141416; --surface-hover: #1C1C20;
+      --border: rgba(255,255,255,0.06);
+      --text: #EDEDED; --text-secondary: #8A8A92;
+      --accent: #6366f1; --accent-secondary: #a855f7;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+      --glow: rgba(99,102,241,0.14);
+    }
+    html.theme-light {
+      --bg: #FAFAF8; --surface: #FFFFFF; --surface-hover: #F4F4F2;
+      --border: rgba(0,0,0,0.07);
+      --text: #16161a; --text-secondary: #6b6b74;
+      --accent: #4f46e5; --accent-secondary: #9333ea;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+      --glow: rgba(79,70,229,0.08);
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+      overflow-x: hidden;
+    }
+    /* Atmospheric background */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(900px 500px at 82% -5%, var(--glow), transparent 70%),
+        radial-gradient(700px 500px at 10% 8%, var(--glow), transparent 65%);
+    }
+
+    h1,h2,h3,h4 { color: var(--text); letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
+    .en { font-family: 'Inter', sans-serif; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* ===== SECTION RHYTHM ===== */
+    section { padding: 96px 0; position: relative; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+      padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px;
+      background: var(--surface); margin-bottom: 24px;
+    }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .sec-title { font-size: clamp(2rem, 4.6vw, 3rem); font-weight: 800; margin-bottom: 16px; }
+    .sec-lead { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--text-secondary); max-width: 720px; font-weight: 400; }
+
+    /* ===== HERO ===== */
+    .hero { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 90px; }
+    .hero-chapter {
+      font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: 0.2em;
+      font-size: 0.85rem; color: var(--accent-secondary); text-transform: uppercase; margin-bottom: 28px;
+    }
+    .hero h1 { font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 900; line-height: 1.08; margin-bottom: 32px; }
+    .hero h1 .accent { color: var(--accent); }
+    .hero-sub { font-size: clamp(1.15rem, 2.6vw, 1.5rem); color: var(--text-secondary); max-width: 760px; font-weight: 400; line-height: 1.6; }
+    .hero-sub b { color: var(--text); font-weight: 700; }
+
+    /* Dictator vs Director comparison strip */
+    .vs-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 0; margin-top: 56px; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--surface); }
+    .vs-cell { padding: 34px 32px; }
+    .vs-cell .role-en { font-family:'Inter',sans-serif; font-size: 0.8rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color: var(--text-secondary); margin-bottom: 10px; }
+    .vs-cell .role-ko { font-size: 1.7rem; font-weight: 800; margin-bottom: 12px; }
+    .vs-cell p { color: var(--text-secondary); font-size: 0.98rem; }
+    .vs-cell.bad .role-ko { color: var(--negative); }
+    .vs-cell.good { background: linear-gradient(135deg, var(--glow), transparent); }
+    .vs-cell.good .role-ko { color: var(--accent); }
+    .vs-mid { display: flex; align-items: center; justify-content: center; padding: 0 20px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .vs-mid span { font-family:'Inter',sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text-secondary); }
+
+    /* ===== TYPE CARDS (Why we fail) ===== */
+    .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 56px; }
+    .type-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .type-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,0.16); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+    .type-num { font-family:'Inter',sans-serif; font-size: 3.4rem; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--accent) 22%, transparent); margin-bottom: 12px; }
+    .type-tag { display:inline-block; font-size: 0.78rem; font-weight: 600; color: var(--negative); background: color-mix(in srgb, var(--negative) 12%, transparent); padding: 4px 12px; border-radius: 100px; margin-bottom: 14px; }
+    .type-card h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 20px; }
+    .fail-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .fail-list li { display: flex; gap: 12px; align-items: flex-start; }
+    .fail-list .ic { flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--negative) 14%, transparent); display: flex; align-items: center; justify-content: center; color: var(--negative); margin-top: 2px; }
+    .fail-list .ic svg { width: 15px; height: 15px; }
+    .fail-list .ftxt strong { display: block; font-weight: 700; font-size: 0.98rem; margin-bottom: 2px; }
+    .fail-list .ftxt span { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55; }
+
+    /* ===== STEP SECTION ===== */
+    .step-wrap { margin-top: 56px; display: flex; flex-direction: column; gap: 16px; }
+    details.step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    details.step[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    details.step summary {
+      display: flex; align-items: center; gap: 22px; padding: 26px 30px; cursor: pointer; list-style: none; user-select: none;
+    }
+    details.step summary::-webkit-details-marker { display: none; }
+    .step-badge {
+      flex-shrink: 0; width: 60px; height: 60px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+    }
+    .step-badge .en { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; opacity: 0.85; }
+    .step-badge .n { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+    .step-head { flex: 1; }
+    .step-head .kicker { font-family:'Inter',sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    .step-head h3 { font-size: 1.5rem; font-weight: 800; margin: 4px 0 4px; }
+    .step-head p { color: var(--text-secondary); font-size: 0.95rem; }
+    .chev { flex-shrink: 0; color: var(--text-secondary); transition: transform 0.3s ease; }
+    details.step[open] .chev { transform: rotate(180deg); color: var(--accent); }
+    .step-body { padding: 4px 30px 30px 112px; }
+    .step-body-inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .point { border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--border)); padding: 4px 0 4px 18px; }
+    .point strong { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+    .point span { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; }
+    .example { margin-top: 18px; background: var(--bg); border: 1px dashed var(--border); border-radius: 12px; padding: 16px 20px; font-family: 'Inter','Noto Sans KR',sans-serif; }
+    .example .lbl { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-secondary); margin-bottom: 6px; }
+    .example .q { font-size: 0.95rem; color: var(--text); font-style: italic; }
+    .example.high .lbl { color: var(--positive); }
+    .example.low .lbl { color: var(--warning); }
+    .diverge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+    .dv { border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+    .dv.d { background: color-mix(in srgb, var(--accent-secondary) 8%, transparent); }
+    .dv.c { background: color-mix(in srgb, var(--positive) 8%, transparent); }
+    .dv h4 { font-size: 1.05rem; margin-bottom: 8px; display:flex; align-items:center; gap:8px; }
+    .dv.d h4 { color: var(--accent-secondary); }
+    .dv.c h4 { color: var(--positive); }
+    .dv p { color: var(--text-secondary); font-size: 0.9rem; }
+    .dv .exq { display:block; margin-top:10px; font-style: italic; color: var(--text); font-size: 0.9rem; }
+
+    /* ===== STATS ===== */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+    .stat { text-align: center; padding: 28px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .stat .num { font-family:'Inter',sans-serif; font-size: clamp(2.4rem,5vw,3.4rem); font-weight: 800; color: var(--accent); line-height: 1; }
+    .stat .lbl { color: var(--text-secondary); font-size: 0.9rem; margin-top: 10px; }
+
+    /* ===== CONCLUSION ===== */
+    .conclusion { border-top: 1px solid var(--border); }
+    .quote-block {
+      margin-top: 48px; padding: 48px; border-radius: 24px;
+      background: linear-gradient(135deg, var(--glow), transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+      position: relative;
+    }
+    .quote-block .mark { font-family: Georgia, serif; font-size: 5rem; line-height: 0.7; color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .quote-block p { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.5; margin-top: 8px; }
+    .quote-block p .hl { color: var(--accent); }
+    .concl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+    .concl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 30px; }
+    .concl-card.myth { border-top: 3px solid var(--negative); }
+    .concl-card.truth { border-top: 3px solid var(--positive); }
+    .concl-card .tag { font-family:'Inter',sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+    .concl-card.myth .tag { color: var(--negative); }
+    .concl-card.truth .tag { color: var(--positive); }
+    .concl-card h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; }
+    .concl-card p { color: var(--text-secondary); font-size: 0.98rem; }
+
+    .closer { text-align: center; margin-top: 72px; }
+    .closer p { font-size: clamp(1.1rem,2.4vw,1.4rem); color: var(--text-secondary); max-width: 780px; margin: 0 auto; font-weight: 400; }
+    .closer p b { color: var(--text); font-weight: 700; }
+    .closer .final { margin-top: 28px; font-size: clamp(1.4rem,3.2vw,2rem); font-weight: 800; color: var(--text); }
+    .closer .final .accent { color: var(--accent); }
+
+    footer { text-align: center; padding: 48px 0; color: var(--text-secondary); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 62px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: all 0.2s; }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; backdrop-filter: blur(16px); }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== CHAPTER TOP NAV ===== */
+    .chapter-topnav { position: sticky; top: 3px; z-index: 9997; background: var(--surface); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topnav-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topnav-home { flex-shrink: 0; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); text-decoration: none; font-family: 'Inter',sans-serif; font-size: 0.82rem; font-weight: 600; transition: color 0.15s; }
+    .topnav-home:hover { color: var(--text); }
+    .topnav-chapters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .topnav-chapters::-webkit-scrollbar { display: none; }
+    .topnav-pill { flex-shrink: 0; padding: 6px 14px; border-radius: 100px; font-family: 'Inter',sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; border: 1px solid transparent; white-space: nowrap; transition: all 0.15s; }
+    .topnav-pill:hover { background: var(--surface-hover); color: var(--text); }
+    .topnav-pill.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+    @media (max-width: 640px) { .topnav-home span.lbl { display: none; } }
+
+    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 10000; }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    /* Progress bar */
+    .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-secondary)); width: 0; z-index: 10000; transition: width 0.1s linear; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(28px);} to {opacity:1; transform: translateY(0);} }
+    .animate { animation: fadeInUp 0.7s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.12s; }
+    .animate.delay-2 { animation-delay: 0.24s; }
+    .animate.delay-3 { animation-delay: 0.36s; }
+
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+    @media print { body { background:#fff !important; color:#000 !important; } .viz-menu,.progress,.chapter-topnav { display:none !important; } details.step { break-inside: avoid; } details.step .step-body { display: block !important; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+    @page { margin: 1in; }
+
+    @media (max-width: 820px) {
+      .vs-strip { grid-template-columns: 1fr; }
+      .vs-mid { border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px; }
+      .concl-grid { grid-template-columns: 1fr; }
+      .diverge-grid { grid-template-columns: 1fr; }
+      .step-body { padding: 4px 24px 28px; }
+      section { padding: 72px 0; }
+    }
+    @media (max-width: 375px) { body { overflow-x: hidden; } .stat-grid { grid-template-columns: 1fr; } .wrap { padding: 0 18px; } }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progressBar"></div>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <nav class="chapter-topnav" aria-label="챕터 내비게이션">
+    <div class="topnav-inner">
+      <a href="https://claude.ai/code/artifact/60f05b5e-9eed-4d75-a9b4-31feb2b89142" class="topnav-home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="lbl">AI 연구 노트</span></a>
+      <div class="topnav-chapters">
+        <a href="https://claude.ai/code/artifact/683a422f-1679-4763-b93d-2ca0f6d5f60f" class="topnav-pill active">Ch.01 이끄는 사람</a>
+        <a href="https://claude.ai/code/artifact/c01ac773-a981-4633-8b27-0702301533b5" class="topnav-pill">Ch.02 도구 생태계</a>
+        <a href="https://claude.ai/code/artifact/da20c7ab-0799-44a9-8931-07f5645937f2" class="topnav-pill">Ch.03 모델·에이전트</a>
+        <a href="https://claude.ai/code/artifact/9fb47460-0701-46d2-af3d-7c9dc482ec06" class="topnav-pill">Ch.04 지능형 에이전트</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" role="main">
+
+    <!-- ===== HERO ===== -->
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-chapter animate">Chapter 01 · AI를 잘 활용하는 방법</div>
+        <h1 class="animate delay-1">당신은 AI에게<br><span class="accent">지시</span>하고 있는가,<br><span class="accent">이끌고</span> 있는가?</h1>
+        <p class="hero-sub animate delay-2">AI를 잘 쓰는 사람은 단순히 <b>시키는 사람(Dictator)</b>이 아니라,<br>목적지까지 <b>이끄는 사람(Director)</b>이다.</p>
+
+        <div class="vs-strip animate delay-3">
+          <div class="vs-cell bad">
+            <div class="role-en">The Dictator</div>
+            <div class="role-ko">시키는 사람</div>
+            <p>키워드를 던지고 완벽한 결과를 기대한다. 첫 답이 어긋나면 "AI는 아직 멀었다"며 등을 돌린다.</p>
+          </div>
+          <div class="vs-mid"><span>VS</span></div>
+          <div class="vs-cell good">
+            <div class="role-en">The Director</div>
+            <div class="role-ko">이끄는 사람</div>
+            <p>목적지를 정하고, 맥락을 주고, 궤도를 수정한다. 끝까지 결과물의 방향키를 놓지 않는다.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SECTION 1: WHY WE FAIL ===== -->
+    <section id="fail">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>01 · Why We Fail</span></div>
+        <h2 class="sec-title" data-reveal>AI 활용의 현주소와 한계점</h2>
+        <p class="sec-lead" data-reveal>AI를 곁에 두고도 가치를 만들지 못하는 세 가지 유형. 이것은 우리가 왜 새로운 접근을 택해야 하는지 비추는 거울이다.</p>
+
+        <div class="type-grid">
+          <!-- Type 1 -->
+          <article class="type-card" data-reveal>
+            <div class="type-num en">01</div>
+            <span class="type-tag">단발성 지시자</span>
+            <h3>일반적인 AI 사용자</h3>
+            <ul class="fail-list">
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>마법의 지팡이 증후군</strong><span>검색하듯 키워드 몇 개만 던져놓고 완벽한 결과를 기대한다.</span></span></li>
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>포기하는 타이밍</strong><span>첫 답이 다르면 'AI는 쓸모없다'고 단정하고 대화를 끝낸다.</span></span></li>
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>맥락의 부재</strong><span>내가 누구인지, 어떤 상황인지, 어디에 쓸지(Context)를 설명하지 않는다.</span></span></li>
+            </ul>
+          </article>
+          <!-- Type 2 -->
+          <article class="type-card" data-reveal>
+            <div class="type-num en">02</div>
+            <span class="type-tag">시스템의 부재</span>
+            <h3>AI Workflow가 없는 사람</h3>
+            <ul class="fail-list">
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>파편화된 경험</strong><span>어쩌다 좋은 결과를 얻어도, 재현할 시스템이나 프롬프트 관리 체계가 없다.</span></span></li>
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>비효율적 반복 노동</strong><span>복사·붙여넣기·다듬기가 매뉴얼화되지 않아 사람의 리소스가 과도하게 투입된다.</span></span></li>
+            </ul>
+          </article>
+          <!-- Type 3 -->
+          <article class="type-card" data-reveal>
+            <div class="type-num en">03</div>
+            <span class="type-tag">방관자</span>
+            <h3>AI를 아예 쓰지 않는 사람</h3>
+            <ul class="fail-list">
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>레버리지 상실</strong><span>남들이 인지 노동을 아웃소싱해 나아갈 때, 모든 걸 수작업으로 처리하며 시간 빈곤에 시달린다.</span></span></li>
+              <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ftxt"><strong>환각에 대한 과도한 두려움</strong><span>AI가 틀릴 수 있다는 사실에 매몰돼, AI가 줄 90%의 영감과 초안 능력을 포기한다.</span></span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2: 4 STEPS ===== -->
+    <section id="steps" style="background: color-mix(in srgb, var(--surface) 40%, var(--bg));">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>02 · The Workflow</span></div>
+        <h2 class="sec-title" data-reveal>AI를 이끄는 4단계 스텝</h2>
+        <p class="sec-lead" data-reveal>단순한 '질문'을 넘어, AI를 내 프로젝트의 훌륭한 파트너로 이끄는 체계적 워크플로우. <b style="color:var(--text)">각 단계를 눌러 펼쳐보세요.</b></p>
+
+        <div class="step-wrap">
+          <!-- STEP 1 -->
+          <details class="step" data-reveal open>
+            <summary>
+              <div class="step-badge"><span class="en">STEP</span><span class="n">1</span></div>
+              <div class="step-head"><div class="kicker">Problem Definition</div><h3>문제 정의</h3><p>커서를 올리기 전, 가장 먼저 '나침반'을 맞춘다.</p></div>
+              <span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span>
+            </summary>
+            <div class="step-body">
+              <div class="step-body-inner">
+                <div class="point"><strong>명확한 목표 설정</strong><span>바라는 최종 결과물의 형태(보고서·코드·아이디어 리스트 등)를 명확히 한다.</span></div>
+                <div class="point"><strong>제약 조건 부여</strong><span>분량, 어조(Tone &amp; Manner), 금지어 등 바운더리를 설정해 AI가 엉뚱한 길로 새는 걸 막는다.</span></div>
+                <div class="point"><strong>페르소나 지정</strong><span>"너는 10년 차 시스템 아키텍트야"처럼 역할을 부여해 전문성과 시각을 고정한다.</span></div>
+              </div>
+            </div>
+          </details>
+
+          <!-- STEP 2 -->
+          <details class="step" data-reveal>
+            <summary>
+              <div class="step-badge"><span class="en">STEP</span><span class="n">2</span></div>
+              <div class="step-head"><div class="kicker">Abstraction Level</div><h3>추상화 수준</h3><p>카메라 줌을 조절하듯, 질문의 해상도를 목적에 맞게 세팅한다.</p></div>
+              <span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span>
+            </summary>
+            <div class="step-body">
+              <div class="step-body-inner">
+                <div class="point"><strong>High-Level · 숲 보기</strong><span>프로젝트의 전체 구조나 뼈대를 기획할 때 사용한다.</span>
+                  <div class="example high"><div class="lbl">High-Level 예시</div><div class="q">"앱 개발을 위한 전체 아키텍처와 필수 모듈을 나열해 줘."</div></div>
+                </div>
+                <div class="point"><strong>Low-Level · 나무 보기</strong><span>구체적인 실행 단계를 요구할 때 사용한다.</span>
+                  <div class="example low"><div class="lbl">Low-Level 예시</div><div class="q">"앞서 말한 모듈 중 로그인 기능의 DB 스키마를 작성해 줘."</div></div>
+                </div>
+              </div>
+              <div class="point" style="margin-top:18px; border-color: var(--warning);"><strong style="color:var(--warning)">오류 방지</strong><span>한 프롬프트로 거대한 결과를 통째로 요구하면 AI는 길을 잃는다. 큰 덩어리를 먼저 잡고 점진적으로 쪼개어 구체화하는 것이 핵심.</span></div>
+            </div>
+          </details>
+
+          <!-- STEP 3 -->
+          <details class="step" data-reveal>
+            <summary>
+              <div class="step-badge"><span class="en">STEP</span><span class="n">3</span></div>
+              <div class="step-head"><div class="kicker">Divergence &amp; Convergence</div><h3>발산과 수렴</h3><p>AI의 생성 능력과 인간의 비판적 사고를 결합한다.</p></div>
+              <span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span>
+            </summary>
+            <div class="step-body">
+              <div class="diverge-grid">
+                <div class="dv d">
+                  <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>발산 (Divergence)</h4>
+                  <p>내가 미처 생각 못한 다양한 가능성과 선택지를 넓게 펼쳐놓는다.</p>
+                  <span class="exq">"이 문제를 해결할 아이디어 20가지를 브레인스토밍해 줘."</span>
+                </div>
+                <div class="dv c">
+                  <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>수렴 (Convergence)</h4>
+                  <p>인간의 판단력을 개입시켜 최적의 결과를 뾰족하게 깎아낸다.</p>
+                  <span class="exq">"위 20가지 중 현실성·비용 효율성 기준 최고 3가지를 이유와 함께 골라 줘."</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- STEP 4 -->
+          <details class="step" data-reveal>
+            <summary>
+              <div class="step-badge"><span class="en">STEP</span><span class="n">4</span></div>
+              <div class="step-head"><div class="kicker">Feedback Loop</div><h3>피드백 루프</h3><p>AI의 첫 답변은 언제나 '초안'일 뿐. 완벽함은 교정의 반복에서 태어난다.</p></div>
+              <span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span>
+            </summary>
+            <div class="step-body">
+              <div class="step-body-inner">
+                <div class="point"><strong>오답 노트 적용</strong><span>대화를 새로 시작하는 대신 "이 부분은 A가 아니라 B 관점으로 다시 수정해"라며 궤도를 잡아준다.</span></div>
+                <div class="point"><strong>Few-Shot 프롬프팅</strong><span>이상적인 결과물 예시를 직접 보여주며 "이 스타일과 유사하게 다시 써줘"라고 가이드한다.</span></div>
+                <div class="point"><strong>끝없는 티키타카</strong><span>일방적 지시가 아닌 상호작용으로 결과를 디벨롭하는 '협업자'의 마인드셋을 갖춘다.</span></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: CONCLUSION ===== -->
+    <section id="conclusion" class="conclusion">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>03 · The Core</span></div>
+        <h2 class="sec-title" data-reveal>핵심은 '생산성'이 아닌 '통제력'이다</h2>
+        <p class="sec-lead" data-reveal>우리는 흔히 AI를 도입하면 '일이 빨리 끝날 것'이라는 생산성의 환상에 빠진다. 하지만 방향이 틀린 결과물을 1초에 100개 만드는 것은 쓰레기를 양산하는 것과 같다.</p>
+
+        <div class="stat-grid" data-reveal>
+          <div class="stat"><div class="num"><span data-count="90" data-suffix="%">90%</span></div><div class="lbl">AI가 줄 수 있는 영감·초안 능력<br>(두려움 때문에 포기하는 것)</div></div>
+          <div class="stat"><div class="num"><span data-count="4">4</span></div><div class="lbl">AI를 파트너로 이끄는<br>워크플로우 단계</div></div>
+          <div class="stat"><div class="num">∞</div><div class="lbl">통제력 확보 시<br>따라오는 생산성</div></div>
+        </div>
+
+        <div class="quote-block" data-reveal>
+          <div class="mark">“</div>
+          <p>AI는 지치지 않는 훌륭한 실무자지만, 목적지를 정하고 <span class="hl">핸들을 쥐는 것</span>은 결국 '이끄는 사람'인 우리의 몫이다.</p>
+        </div>
+
+        <div class="concl-grid" data-reveal>
+          <div class="concl-card myth">
+            <div class="tag">The Myth · 환상</div>
+            <h3>생산성 (Productivity)</h3>
+            <p>결과물을 빠르게 뱉어내는 것. 하지만 방향이 틀린 결과물을 1초 만에 100개 만들어내는 것은 오히려 쓰레기를 양산하는 것과 같다.</p>
+          </div>
+          <div class="concl-card truth">
+            <div class="tag">The Truth · 본질</div>
+            <h3>통제력 (Control)</h3>
+            <p>내 의도와 정확히 일치하도록 워크플로우를 설계하고, 퀄리티를 타협하지 않으며, 끝까지 결과물의 방향키를 쥐고 있는 것.</p>
+          </div>
+        </div>
+
+        <div class="closer" data-reveal>
+          <p><b>통제력을 확보했을 때,</b> 압도적인 생산성은 자연스럽게 따라오는 부산물이 될 것이다.</p>
+          <div class="final">AI는 <span class="accent">실무자</span>, 방향키는 <span class="accent">당신</span>의 몫.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Chapter 01 · AI 잘 활용하는 방법 &nbsp;·&nbsp; 반년간의 연구 노트</footer>
+  </main>
+
+  <script>
+    function toggleMenu() { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.toggle('open'); }
+    document.addEventListener('click', function(e){ if (!e.target.closest('.viz-menu')) { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t); currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('visible'); revealObserver.unobserve(e.target); } }); }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function(el){ revealObserver.observe(el); });
+
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el){
+        if (el.dataset.counted) return; el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1300;
+        (function tick(now){ var p = Math.min((now-start)/duration,1), eased = 1-Math.pow(1-p,3); el.textContent = prefix + Math.round(target*eased).toLocaleString() + suffix; if (p<1) requestAnimationFrame(tick); })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) { var cObs = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ animateCounters(); cObs.disconnect(); } }); }, { threshold: 0.3 }); cObs.observe(counterEl); }
+
+    // Progress bar
+    var progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', function(){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    }, { passive: true });
+
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu'); menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n){ return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url; a.download = 'ai-director-guide.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실전 AI 모델 스펙 비교와 최적의 에이전트 조합</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>Chart.defaults.animation = false;</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES ===== */
+    html.theme-dark {
+      --bg: #0A0A0B; --surface: #141416; --surface-hover: #1C1C20;
+      --border: rgba(255,255,255,0.06);
+      --text: #EDEDED; --text-secondary: #8A8A92;
+      --accent: #6366f1; --accent-secondary: #a855f7;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+      --glow: rgba(99,102,241,0.14);
+      --code-bg: #0D0D10;
+      /* validated categorical palette (dark steps) */
+      --s1: #3987e5; --s2: #199e70; --s3: #c98500; --s4: #008300;
+      --s5: #9085e9; --s6: #e66767; --s7: #d55181; --s8: #d95926;
+      --chart-grid: #2c2c2a; --chart-muted: #898781;
+    }
+    html.theme-light {
+      --bg: #FAFAF8; --surface: #FFFFFF; --surface-hover: #F4F4F2;
+      --border: rgba(0,0,0,0.07);
+      --text: #16161a; --text-secondary: #6b6b74;
+      --accent: #4f46e5; --accent-secondary: #9333ea;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+      --glow: rgba(79,70,229,0.08);
+      --code-bg: #14141a;
+      /* validated categorical palette (light steps) */
+      --s1: #2a78d6; --s2: #1baf7a; --s3: #eda100; --s4: #008300;
+      --s5: #4a3aa7; --s6: #e34948; --s7: #e87ba4; --s8: #eb6834;
+      --chart-grid: #e1e0d9; --chart-muted: #898781;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(900px 500px at 88% -5%, var(--glow), transparent 70%),
+        radial-gradient(700px 500px at 4% 10%, var(--glow), transparent 65%);
+    }
+
+    h1,h2,h3,h4 { color: var(--text); letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
+    .en { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    p,li,td,th,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 84px 0; position: relative; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+      padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px;
+      background: var(--surface); margin-bottom: 24px;
+    }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .sec-title { font-size: clamp(2rem, 4.2vw, 2.8rem); font-weight: 800; margin-bottom: 16px; }
+    .sec-lead { font-size: clamp(1rem, 2vw, 1.14rem); color: var(--text-secondary); max-width: 780px; font-weight: 400; }
+
+    /* ===== HERO ===== */
+    .hero { min-height: 76vh; display: flex; flex-direction: column; justify-content: center; padding: 130px 0 76px; }
+    .chapter-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; font-family:'Inter',sans-serif; font-size: 0.8rem; flex-wrap: wrap; }
+    .chapter-nav .prev { color: var(--text-secondary); padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px; background: var(--surface); }
+    .chapter-nav .sep { color: var(--text-secondary); }
+    .chapter-nav .now { color: var(--accent-secondary); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .hero h1 { font-size: clamp(2.2rem, 5.6vw, 3.7rem); font-weight: 900; line-height: 1.16; margin-bottom: 26px; }
+    .hero h1 .accent { color: var(--accent); }
+    .hero-sub { font-size: clamp(1.02rem, 2.1vw, 1.25rem); color: var(--text-secondary); max-width: 780px; font-weight: 400; line-height: 1.65; }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 48px; }
+    .hstat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: center; }
+    .hstat .v { font-family:'Inter',sans-serif; font-size: 1.9rem; font-weight: 800; color: var(--accent); line-height: 1; }
+    .hstat .l { font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px; }
+
+    /* ===== TABLE ===== */
+    .table-scroll { overflow-x: auto; margin-top: 44px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+    table.spec-table { width: 100%; border-collapse: collapse; min-width: 880px; font-size: 0.9rem; }
+    table.spec-table th { text-align: left; padding: 16px 18px; font-family:'Inter',sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.spec-table td { padding: 16px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.spec-table tr:last-child td { border-bottom: none; }
+    table.spec-table tbody tr { transition: background 0.15s; }
+    table.spec-table tbody tr:hover { background: var(--surface-hover); }
+    .model-name { font-weight: 800; font-size: 0.98rem; display: flex; align-items: center; gap: 10px; }
+    .model-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .price { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .speed-pill { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+    .speed-pill.slow { background: color-mix(in srgb, var(--negative) 14%, transparent); color: var(--negative); }
+    .speed-pill.mid { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+    .speed-pill.fast { background: color-mix(in srgb, var(--positive) 14%, transparent); color: var(--positive); }
+    .speed-pill.vfast { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+    .stars { color: var(--warning); letter-spacing: 1px; white-space: nowrap; font-size: 0.85rem; }
+    .stars .off { color: var(--border); }
+
+    /* ===== CHART CONTAINERS ===== */
+    .chart-card { margin-top: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 30px; }
+    .chart-card h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .chart-card .chart-sub { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 20px; }
+    .chart-scroll { overflow-x: auto; }
+    .chart-container { height: 380px; padding: 12px 8px; border-radius: 12px; min-width: 640px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-secondary); }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    /* ===== BENCHMARK MEANING CARDS ===== */
+    .bm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin-top: 48px; }
+    .bm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .bm-card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(0,0,0,0.14); }
+    .bm-tag { font-family:'Inter',sans-serif; font-weight: 800; font-size: 1.08rem; margin-bottom: 4px; }
+    .bm-eval { font-size: 0.82rem; color: var(--accent-secondary); font-weight: 600; margin-bottom: 14px; }
+    .bm-card p { font-size: 0.9rem; color: var(--text-secondary); }
+
+    /* ===== AGENT ROLE CARDS ===== */
+    .role-grid { display: flex; flex-direction: column; gap: 18px; margin-top: 48px; }
+    .role-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px 30px; display: grid; grid-template-columns: 210px 1fr; gap: 26px; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .role-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(0,0,0,0.14); }
+    .role-side { display: flex; flex-direction: column; gap: 10px; }
+    .role-icon { width: 50px; height: 50px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .role-icon.orch { background: linear-gradient(135deg, #6366f1, #4338ca); }
+    .role-icon.coder { background: linear-gradient(135deg, #10b981, #047857); }
+    .role-icon.review { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+    .role-icon.router { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .role-name-en { font-family:'Inter',sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+    .role-name { font-size: 1.2rem; font-weight: 800; }
+    .role-model { display: inline-flex; align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600; padding: 5px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--accent); }
+    .role-body p { color: var(--text-secondary); font-size: 0.94rem; }
+
+    /* ===== INFRA COMPARISON ===== */
+    .infra-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 22px; margin-top: 48px; }
+    .infra-card { background: var(--surface); border-radius: 18px; padding: 28px; position: relative; overflow: hidden; }
+    .infra-card.winner { border: 1.5px solid color-mix(in srgb, var(--positive) 45%, var(--border)); }
+    .infra-card.loser { border: 1.5px solid color-mix(in srgb, var(--negative) 35%, var(--border)); }
+    .infra-card.pending { border: 1px dashed var(--border); }
+    .infra-verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 11px; border-radius: 100px; margin-bottom: 14px; }
+    .infra-verdict.winner { background: color-mix(in srgb, var(--positive) 16%, transparent); color: var(--positive); }
+    .infra-verdict.loser { background: color-mix(in srgb, var(--negative) 16%, transparent); color: var(--negative); }
+    .infra-verdict.pending { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .infra-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
+    .infra-card p { font-size: 0.9rem; color: var(--text-secondary); }
+    .infra-conclusion { margin-top: 30px; background: linear-gradient(135deg, var(--glow), transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border)); border-radius: 16px; padding: 26px 28px; font-size: 1.02rem; font-weight: 600; }
+    .infra-conclusion .accent { color: var(--accent); }
+
+    /* ===== OMC vs PAPERCLIP ===== */
+    .vs-table-wrap { margin-top: 48px; overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+    table.vs-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    table.vs-table th { padding: 18px 20px; font-family:'Inter',sans-serif; font-size: 0.92rem; font-weight: 800; text-align: left; background: var(--surface); border-bottom: 1px solid var(--border); }
+    table.vs-table th.omc { color: var(--accent); }
+    table.vs-table th.pc { color: var(--accent-secondary); }
+    table.vs-table td { padding: 16px 20px; font-size: 0.9rem; border-bottom: 1px solid var(--border); background: var(--surface); vertical-align: top; }
+    table.vs-table tr:last-child td { border-bottom: none; }
+    table.vs-table td.item-lbl { font-weight: 700; color: var(--text-secondary); font-size: 0.82rem; white-space: nowrap; background: color-mix(in srgb, var(--surface) 60%, var(--bg)); }
+
+    .token-warning { margin-top: 24px; background: color-mix(in srgb, var(--negative) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--negative) 30%, var(--border)); border-radius: 16px; padding: 24px 26px; display: flex; gap: 16px; }
+    .token-warning .wic { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--negative) 16%, transparent); color: var(--negative); display: flex; align-items: center; justify-content: center; }
+    .token-warning h4 { font-size: 1.02rem; font-weight: 800; margin-bottom: 6px; color: var(--negative); }
+    .token-warning p { font-size: 0.9rem; color: var(--text-secondary); }
+    .token-warning strong { color: var(--text); }
+
+    /* ===== CODE SETUP (reused pattern) ===== */
+    .quickstart-toolbar { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; gap: 16px; flex-wrap: wrap; }
+    .search-box { position: relative; flex: 1; max-width: 340px; }
+    .search-box input { width: 100%; padding: 11px 16px 11px 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: 'Inter',sans-serif; font-size: 0.9rem; }
+    .search-box input:focus { outline: none; border-color: var(--accent); }
+    .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+    .code-groups { margin-top: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .code-group { background: var(--code-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .code-group-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .code-group-head .title-block { display: flex; align-items: center; gap: 10px; }
+    .code-group-head .step-dot { width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); font-family:'Inter',sans-serif; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .code-group-head h4 { font-size: 0.98rem; font-weight: 700; color: #fff; }
+    .code-group-head p { font-size: 0.82rem; color: #9a9aa2; }
+    .copy-btn { display: flex; align-items: center; gap: 6px; font-family: 'Inter',sans-serif; font-size: 0.78rem; font-weight: 600; color: #c9c9d1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); padding: 7px 12px; border-radius: 8px; cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
+    .copy-btn:hover { background: rgba(255,255,255,0.12); }
+    .copy-btn.copied { color: #6ee7b7; border-color: rgba(110,231,183,0.3); }
+    pre.code-block { padding: 20px 22px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.85; color: #d4d4dc; }
+    pre.code-block .cm { color: #6b7280; }
+    pre.code-block .fn { color: #fbbf24; }
+    .search-hidden { display: none !important; }
+
+    /* ===== SITUATIONAL RECOMMEND ===== */
+    .sit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+    .sit-card { background: var(--surface); border-radius: 18px; padding: 30px; }
+    .sit-card.omc { border-top: 3px solid var(--accent); }
+    .sit-card.pc { border-top: 3px solid var(--accent-secondary); }
+    .sit-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 20px; }
+    .sit-card h3 .tool-lbl { font-family:'JetBrains Mono',monospace; font-size: 0.85rem; padding: 3px 10px; border-radius: 6px; margin-right: 8px; }
+    .sit-card.omc h3 .tool-lbl { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+    .sit-card.pc h3 .tool-lbl { background: color-mix(in srgb, var(--accent-secondary) 16%, transparent); color: var(--accent-secondary); }
+    .sit-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .sit-list li { display: flex; gap: 12px; }
+    .sit-list .ic { flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .sit-card.omc .ic { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    .sit-card.pc .ic { background: color-mix(in srgb, var(--accent-secondary) 14%, transparent); color: var(--accent-secondary); }
+    .sit-list strong { display: block; font-size: 0.94rem; margin-bottom: 3px; }
+    .sit-list span.d { color: var(--text-secondary); font-size: 0.86rem; line-height: 1.55; }
+
+    footer { text-align: center; padding: 48px 0; color: var(--text-secondary); font-size: 0.85rem; border-top: 1px solid var(--border); }
+    footer .fchip { display:inline-flex; align-items:center; gap:8px; margin-bottom: 10px; font-family:'Inter',sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-secondary); }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 62px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: all 0.2s; }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; backdrop-filter: blur(16px); }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== CHAPTER TOP NAV ===== */
+    .chapter-topnav { position: sticky; top: 3px; z-index: 9997; background: var(--surface); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topnav-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topnav-home { flex-shrink: 0; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); text-decoration: none; font-family: 'Inter',sans-serif; font-size: 0.82rem; font-weight: 600; transition: color 0.15s; }
+    .topnav-home:hover { color: var(--text); }
+    .topnav-chapters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .topnav-chapters::-webkit-scrollbar { display: none; }
+    .topnav-pill { flex-shrink: 0; padding: 6px 14px; border-radius: 100px; font-family: 'Inter',sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; border: 1px solid transparent; white-space: nowrap; transition: all 0.15s; }
+    .topnav-pill:hover { background: var(--surface-hover); color: var(--text); }
+    .topnav-pill.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+    @media (max-width: 640px) { .topnav-home span.lbl { display: none; } }
+
+    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 10000; }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-secondary)); width: 0; z-index: 10000; transition: width 0.1s linear; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(28px);} to {opacity:1; transform: translateY(0);} }
+    .animate { animation: fadeInUp 0.7s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.12s; }
+    .animate.delay-2 { animation-delay: 0.24s; }
+    .animate.delay-3 { animation-delay: 0.36s; }
+
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .viz-menu,.progress,.search-box,.copy-btn,.chapter-topnav { display:none !important; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; }
+
+    @media (max-width: 860px) {
+      .role-card { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .sit-grid { grid-template-columns: 1fr; }
+      section { padding: 62px 0; }
+    }
+    @media (max-width: 375px) { body { overflow-x: hidden; } .wrap { padding: 0 18px; } .role-card { padding: 22px; } .chart-card { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progressBar"></div>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <nav class="chapter-topnav" aria-label="챕터 내비게이션">
+    <div class="topnav-inner">
+      <a href="https://claude.ai/code/artifact/60f05b5e-9eed-4d75-a9b4-31feb2b89142" class="topnav-home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="lbl">AI 연구 노트</span></a>
+      <div class="topnav-chapters">
+        <a href="https://claude.ai/code/artifact/683a422f-1679-4763-b93d-2ca0f6d5f60f" class="topnav-pill">Ch.01 이끄는 사람</a>
+        <a href="https://claude.ai/code/artifact/c01ac773-a981-4633-8b27-0702301533b5" class="topnav-pill">Ch.02 도구 생태계</a>
+        <a href="https://claude.ai/code/artifact/da20c7ab-0799-44a9-8931-07f5645937f2" class="topnav-pill active">Ch.03 모델·에이전트</a>
+        <a href="https://claude.ai/code/artifact/9fb47460-0701-46d2-af3d-7c9dc482ec06" class="topnav-pill">Ch.04 지능형 에이전트</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" role="main">
+
+    <!-- ===== HERO ===== -->
+    <header class="hero">
+      <div class="wrap">
+        <div class="chapter-nav animate">
+          <span class="prev">Ch.01 AI 잘 활용하는 방법</span><span class="sep">/</span>
+          <span class="prev">Ch.02 도구들</span><span class="sep">/</span>
+          <span class="now">Chapter 03 · Model & Agent Strategy</span>
+        </div>
+        <h1 class="animate delay-1">실전 AI 모델 스펙 비교와<br><span class="accent">최적의 에이전트 조합</span></h1>
+        <p class="hero-sub animate delay-2">2026년 기준 개발 워크플로우에 투입 가능한 주요 모델의 스펙과 경제성, 벤치마크가 실무에서 갖는 의미, 그리고 OMC 멀티 에이전트 구성과 인프라 선택까지 — 데이터로 검증한다.</p>
+
+        <div class="hero-stats animate delay-3">
+          <div class="hstat"><div class="v">7</div><div class="l">비교 대상 모델</div></div>
+          <div class="hstat"><div class="v">4</div><div class="l">핵심 벤치마크</div></div>
+          <div class="hstat"><div class="v">4</div><div class="l">에이전트 역할 구성</div></div>
+          <div class="hstat"><div class="v">2</div><div class="l">오케스트레이션 도구</div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SECTION 1: MODEL SPEC TABLE ===== -->
+    <section id="specs">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>01 · Model Landscape</span></div>
+        <h2 class="sec-title" data-reveal>2026년 주요 AI 모델 스펙 &amp; 포지션</h2>
+        <p class="sec-lead" data-reveal>실제 개발 워크플로우에 투입 가능한 하이엔드/미들급 모델의 스펙과 경제성 비교. 가격은 1M 토큰 기준(추정치 포함).</p>
+
+        <div class="table-scroll" data-reveal>
+          <table class="spec-table">
+            <thead>
+              <tr><th>모델명</th><th>포지션 (핵심 강점)</th><th>입력가</th><th>출력가</th><th>Context</th><th>속도</th><th>기본 용도</th><th>추천도</th></tr>
+            </thead>
+            <tbody id="specTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="chart-card" data-reveal>
+          <h4>모델별 입력·출력 가격 비교</h4>
+          <p class="chart-sub">1M 토큰당 비용(USD) — Opus 4.8이 가장 비싸고, Haiku 4.5가 가장 저렴하다.</p>
+          <div class="chart-scroll">
+            <div class="chart-container" role="img" aria-label="7개 AI 모델의 1M 토큰당 입력 가격과 출력 가격을 비교하는 막대 차트">
+              <canvas id="priceChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2: BENCHMARK MEANING ===== -->
+    <section id="bmmeaning" style="background: color-mix(in srgb, var(--surface) 40%, var(--bg));">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>02 · Reading The Numbers</span></div>
+        <h2 class="sec-title" data-reveal>주요 벤치마크 지표의 의미</h2>
+        <p class="sec-lead" data-reveal>숫자가 높은 것을 넘어, 각 벤치마크가 '실제 개발 환경'에서 갖는 의미를 이해해야 목적에 맞는 모델을 고를 수 있다.</p>
+
+        <div class="bm-grid">
+          <div class="bm-card" data-reveal>
+            <div class="bm-tag">SWE-bench</div>
+            <div class="bm-eval">실제 GitHub 이슈 해결 능력</div>
+            <p><b style="color:var(--text)">가장 중요한 실무 지표.</b> 점수가 높을수록 에이전트가 레포지토리 전체를 이해하고, 의도치 않은 사이드 이펙트 없이 버그를 수정하거나 기능을 추가할 수 있다.</p>
+          </div>
+          <div class="bm-card" data-reveal>
+            <div class="bm-tag">HumanEval</div>
+            <div class="bm-eval">파이썬 등 코드 작성 알고리즘</div>
+            <p>단일 함수나 컴포넌트를 얼마나 논리적이고 깔끔하게 짜는지 보여준다. (알고리즘 구현력)</p>
+          </div>
+          <div class="bm-card" data-reveal>
+            <div class="bm-tag">MMLU</div>
+            <div class="bm-eval">대규모 다중 작업 언어 이해</div>
+            <p>모델의 '기본 지식량'. 다양한 프레임워크·최신 라이브러리 개념을 얼마나 깊이 이해하는지 판단하는 기준.</p>
+          </div>
+          <div class="bm-card" data-reveal>
+            <div class="bm-tag">MATH / GSM8K</div>
+            <div class="bm-eval">수학 및 논리적 추론</div>
+            <p>복잡한 비즈니스 로직, DB 쿼리 최적화, 상태 관리(State management) 등 촘촘한 논리가 필요한 설계 능력과 직결.</p>
+          </div>
+        </div>
+
+        <div class="chart-card" data-reveal>
+          <h4>모델별 핵심 벤치마크 비교</h4>
+          <p class="chart-sub">카탈로그 스펙(컨텍스트·가격) 외에 실제 '개발 지능'을 보여주는 4대 벤치마크.</p>
+          <div class="chart-scroll">
+            <div class="chart-container" style="min-width: 760px;" role="img" aria-label="8개 AI 모델의 SWE-bench, HumanEval, MMLU, MATH 벤치마크 점수를 비교하는 그룹 막대 차트">
+              <canvas id="benchChart"></canvas>
+            </div>
+          </div>
+          <div class="legend-row" id="benchLegend"></div>
+          <p class="text-secondary" style="margin-top:18px; font-size:0.9rem;"><b style="color:var(--text)">💡 데이터 해석 포인트</b> — HumanEval은 이제 대부분 모델이 80~90%를 넘긴다. 실무 도입 시 가장 중요하게 볼 지표는 전체 레포지토리를 이해하고 코드를 수정하는 <b style="color:var(--accent)">SWE-bench</b> 점수다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: MULTI-AGENT STRATEGY ===== -->
+    <section id="agents">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>03 · Multi-Agent Strategy</span></div>
+        <h2 class="sec-title" data-reveal>OMC Multi-Agent 조합 전략</h2>
+        <p class="sec-lead" data-reveal>모델 스펙을 바탕으로 OMC에서 각 에이전트에게 역할을 부여하는 최적의 조합(A2A, Agent-to-Agent) 구성.</p>
+
+        <div class="role-grid">
+          <article class="role-card" data-reveal>
+            <div class="role-side">
+              <div class="role-icon orch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v1a3 3 0 0 0-3 3v1a3 3 0 1 0 0 6 3 3 0 0 0 3 3v0a3 3 0 0 0 6 0v0a3 3 0 0 0 3-3 3 3 0 1 0 0-6v-1a3 3 0 0 0-3-3V5a3 3 0 0 0-3-3Z"/></svg></div>
+              <div><div class="role-name-en">Orchestrator</div><div class="role-name">PM / 설계자</div></div>
+              <span class="role-model">Opus 4.8 · GPT-5.5</span>
+            </div>
+            <div class="role-body">
+              <p><b style="color:var(--text)">superpowers</b> 스킬과 결합하여 사용자의 요구사항을 분석하고, 전체 시스템 아키텍처를 설계하며, 하위 에이전트들의 작업 순서를 통제한다. 비용이 비싸지만 전체 방향을 결정하므로 가장 똑똑한 모델을 쓴다.</p>
+            </div>
+          </article>
+
+          <article class="role-card" data-reveal>
+            <div class="role-side">
+              <div class="role-icon coder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+              <div><div class="role-name-en">Main Coder</div><div class="role-name">실무 구현자</div></div>
+              <span class="role-model">Sonnet 4.6</span>
+            </div>
+            <div class="role-body">
+              <p>Orchestrator가 내려준 지시를 바탕으로 실제 코드를 작성한다. 코딩 성능·속도·비용의 밸런스가 가장 완벽하여 일상적인 리팩토링과 기능 구현을 전담한다.</p>
+            </div>
+          </article>
+
+          <article class="role-card" data-reveal>
+            <div class="role-side">
+              <div class="role-icon review"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+              <div><div class="role-name-en">Reviewer</div><div class="role-name">Context Reader / 검토자</div></div>
+              <span class="role-model">Gemini-3.1 Pro</span>
+            </div>
+            <div class="role-body">
+              <p>거대한 Context Window(2M+)를 활용해 전체 레포지토리의 흐름과 기존 코드를 한 번에 읽고, Main Coder가 작성한 코드가 기존 로직과 충돌하지 않는지(사이드 이펙트) 검증한다.</p>
+            </div>
+          </article>
+
+          <article class="role-card" data-reveal>
+            <div class="role-side">
+              <div class="role-icon router"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+              <div><div class="role-name-en">Router / Triage</div><div class="role-name">단순 작업 라우팅</div></div>
+              <span class="role-model">Haiku 4.5</span>
+            </div>
+            <div class="role-body">
+              <p>들어온 에러 로그를 빠르게 파악해 적절한 에이전트에게 넘기거나, 간단한 오타 수정·주석 달기 등 비용을 아껴야 하는 단순 반복 작업에 투입된다.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 4: INFRA OPTIMIZATION ===== -->
+    <section id="infra" style="background: color-mix(in srgb, var(--surface) 40%, var(--bg));">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>04 · Infra Cost</span></div>
+        <h2 class="sec-title" data-reveal>인프라 비용 최적화 사례</h2>
+        <p class="sec-lead" data-reveal>하이엔드 모델을 조합해 팀처럼 운영하다 보면 결국 '비용'과 'API 제한'이라는 장벽에 부딪힌다. 여러 플랫폼을 테스트한 결과.</p>
+
+        <div class="infra-grid">
+          <article class="infra-card winner" data-reveal>
+            <span class="infra-verdict winner">🏆 승자 · 가장 추천</span>
+            <h3>Ollama Cloud</h3>
+            <p>가격이 압도적으로 저렴하다. 클릭 몇 번으로 필요한 모델(오픈소스 기반 포함)을 쉽게 스위칭할 수 있는 유연성을 제공한다. 무엇보다 <b style="color:var(--text)">Capacity(동시 처리 용량)</b>가 넉넉하여 대규모 코드 베이스를 다루거나 에이전트가 여러 번 통신(A2A)을 주고받아도 끊김 없이 안정적으로 동작했다.</p>
+          </article>
+          <article class="infra-card loser" data-reveal>
+            <span class="infra-verdict loser">❌ 패자</span>
+            <h3>z.ai</h3>
+            <p>초기 접근성은 좋으나 API 형태로 호출하는 구조적 한계 때문에 Capacity 자체가 매우 작다. 에이전트가 코드를 분석하며 몇 번만 루프를 돌아도 순식간에 <b style="color:var(--text)">Rate Limit</b>(호출 제한)에 걸려 흐름이 끊기는 치명적인 단점이 있었다.</p>
+          </article>
+          <article class="infra-card pending" data-reveal>
+            <span class="infra-verdict pending">⏳ 보류</span>
+            <h3>Claude (Direct API)</h3>
+            <p>공식 API를 직접 연동하는 방식은 아직 도입한 지 얼마 되지 않아 장기적인 비용 효율성이나 병목 현상에 대한 데이터가 충분히 쌓이지 않았다. (현재 테스트 진행 중)</p>
+          </article>
+        </div>
+
+        <div class="infra-conclusion" data-reveal>
+          💡 결론 — 현재 시점에서 OMC를 무거운 제한 없이 일상적인 팀처럼 굴리기 위한 가장 강력하고 경제적인 백엔드 인프라는 <span class="accent">Ollama Cloud</span>다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5: OMC vs PAPERCLIP ===== -->
+    <section id="orchestration">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>05 · Orchestration Tools</span></div>
+        <h2 class="sec-title" data-reveal>AI 오케스트레이션 도구 비교: OMC vs Paperclip</h2>
+        <p class="sec-lead" data-reveal>에이전트 하나를 쓰는 것을 넘어, 여러 에이전트를 조율(Orchestration)할 때 어떤 도구를 써야 할지에 대한 실전 비교.</p>
+
+        <div class="vs-table-wrap" data-reveal>
+          <table class="vs-table">
+            <thead><tr><th style="min-width:140px;">비교 항목</th><th class="omc">oh-my-claudecode (OMC)</th><th class="pc">Paperclip</th></tr></thead>
+            <tbody>
+              <tr><td class="item-lbl">핵심 철학</td><td>빠르고 직관적인 개발자용 터미널 도우미</td><td>AI 에이전트로 구성된 '회사(Company)' 운영</td></tr>
+              <tr><td class="item-lbl">모델 지원</td><td>3개로 한정됨 (Claude, 특정 모델 등)</td><td>무제한 (OpenRouter, GLM-5.2, OpenCode 등 모두 연결 가능)</td></tr>
+              <tr><td class="item-lbl">에이전트 관리</td><td>필요할 때마다 수동으로 에이전트 추가</td><td>대시보드에서 채용(Hire)하고 조직도 형태로 관리</td></tr>
+              <tr><td class="item-lbl">Harness 변경</td><td>CLI 환경에서 매번 까다롭게 직접 수정해야 함</td><td>티켓(Task) 기반으로 목표·역할을 GUI/설정으로 분배</td></tr>
+              <tr><td class="item-lbl">토큰 소모량</td><td>작업할 때만 소모 (상대적으로 경제적)</td><td>매우 높음 (Heartbeat 루프, 교차 검증으로 엄청난 토큰 폭식)</td></tr>
+              <tr><td class="item-lbl">학습 곡선</td><td>낮음 (즉시 사용 가능)</td><td>매우 높음 (Node.js 세팅, pnpm, NATS 등 인프라 지식 필요)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="token-warning" data-reveal>
+          <div class="wic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+          <div>
+            <h4>Paperclip 사용 시 주의사항 (Token Warning)</h4>
+            <p>Paperclip은 에이전트들이 서로의 작업물을 리뷰하고, Heartbeat(스케줄러)를 통해 백그라운드에서 계속 깨어나 상태를 체크한다. 이 과정에서 컨텍스트를 지속적으로 공유하기 때문에 토큰 소모량이 상상을 초월한다. 반드시 시스템 내의 <strong>'Budget Cap(예산 제한)'</strong> 기능을 설정하여 Rate Limit이나 요금 폭탄을 방지해야 한다.</p>
+          </div>
+        </div>
+
+        <div class="quickstart-toolbar" data-reveal>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="cmdSearch" placeholder="명령어 검색 (예: pnpm, nvm)" oninput="filterCommands(this.value)" aria-label="명령어 검색">
+          </div>
+        </div>
+
+        <div class="code-groups" id="codeGroups">
+          <div class="code-group" data-search="omc 셋업 npm install oh-my-claudecode init config model sonnet">
+            <div class="code-group-head">
+              <div class="title-block"><span class="step-dot">1</span><div><h4>OMC (oh-my-claudecode) 셋업</h4><p>복잡한 의존성 없이 npm 명령어로 전역 설치 후 바로 시작</p></div></div>
+              <button class="copy-btn" onclick="copyCode(this,'cb1')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>복사</span></button>
+            </div>
+            <pre class="code-block" id="cb1"><span class="fn">npm</span> install -g oh-my-claudecode
+<span class="fn">omc</span> init
+<span class="fn">omc</span> config set model claude-3-5-sonnet-latest</pre>
+          </div>
+
+          <div class="code-group" data-search="paperclip 셋업 node nvm pnpm claude code anthropic 인증 start all">
+            <div class="code-group-head">
+              <div class="title-block"><span class="step-dot">2</span><div><h4>Paperclip 셋업</h4><p>Node 버전과 패키지 매니저(pnpm) 설정이 꼬이면 실행되지 않으므로 주의</p></div></div>
+              <button class="copy-btn" onclick="copyCode(this,'cb2')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>복사</span></button>
+            </div>
+            <pre class="code-block" id="cb2"><span class="cm"># 1. 필수 환경: Node.js 20 버전 이상 필수</span>
+<span class="fn">nvm</span> install 20
+<span class="fn">nvm</span> use 20
+
+<span class="cm"># 2. pnpm 패키지 매니저 설치 (일반 npm 사용 불가)</span>
+<span class="fn">npm</span> install -g pnpm
+
+<span class="cm"># 3. Paperclip은 Claude Code 기반에서 동작하므로 선행 설치 필요</span>
+<span class="fn">npm</span> install -g @anthropic-ai/claude-code
+<span class="fn">claude</span> <span class="cm"># Anthropic 계정 인증 진행</span>
+
+<span class="cm"># 4. Paperclip 설치 및 전역 에이전트 실행</span>
+<span class="fn">pnpm</span> add -g paperclip-ai
+<span class="fn">paperclip</span> start --all</pre>
+          </div>
+        </div>
+        <p id="noResults" class="text-secondary" style="display:none; margin-top:20px; text-align:center;">검색 결과가 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 6: SITUATIONAL RECOMMENDATION ===== -->
+    <section id="situational" style="background: color-mix(in srgb, var(--surface) 40%, var(--bg));">
+      <div class="wrap">
+        <div data-reveal><span class="eyebrow"><span class="dot"></span>06 · Situational Guide</span></div>
+        <h2 class="sec-title" data-reveal>상황별 오케스트레이션 도구 추천</h2>
+        <p class="sec-lead" data-reveal>단순히 '어떤 도구가 더 좋다'가 아니라, 현재 프로젝트의 규모와 목적에 따라 도구를 스위칭해야 한다.</p>
+
+        <div class="sit-grid">
+          <article class="sit-card omc" data-reveal>
+            <h3><span class="tool-lbl">OMC</span>Claude Teams 기능</h3>
+            <ul class="sit-list">
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>목적이 뚜렷한 단일 프로젝트 개발</strong><span class="d">특정 기능 구현, 대규모 리팩토링, 버그 수정 등 개발자가 곁에서 즉각 피드백을 주며 사이클을 돌릴 때.</span></span></li>
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>빠른 실행과 검증이 필요할 때</strong><span class="d">CLI 환경에서 코드를 치다가 터미널을 벗어나지 않고 즉시 에이전트를 호출해 검증(Test)과 구현을 반복해야 할 때.</span></span></li>
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>예산(토큰) 통제가 중요할 때</strong><span class="d">백그라운드 작업 없이 내가 엔터를 쳤을 때만 작동하길 원할 때.</span></span></li>
+            </ul>
+          </article>
+
+          <article class="sit-card pc" data-reveal>
+            <h3><span class="tool-lbl">Paperclip</span></h3>
+            <ul class="sit-list">
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>한정된 모델(3개)의 한계를 넘어설 때</strong><span class="d">OMC에서 지원하지 않는 GLM-5.2의 저렴한 추론 로직이나, OpenCode 같은 특정 모델을 파이프라인에 붙여서 써야 할 때.</span></span></li>
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>비동기적인 'Zero-Human' 워크플로우</strong><span class="d">"피드백 수집 → 버그 티켓 분류 → 초안 코드 작성 → QA 리뷰"를 사람 개입 없이 며칠 동안 알아서 돌려야 할 때.</span></span></li>
+              <li><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>조직적인 교차 검증이 필수적일 때</strong><span class="d">에이전트 하나가 짠 코드를 다른 모델을 쓰는 에이전트가 비판적으로 리뷰하는 '다중 모델 검증(Multi-Model QA)' 시스템을 구축할 때.</span></span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="fchip">Chapter 03 · 실전 AI 모델 스펙 비교와 최적의 에이전트 조합</div>
+      <div>반년간의 연구 노트 · Claude Code 생태계</div>
+    </footer>
+  </main>
+
+  <script>
+    // === Menu ===
+    function toggleMenu() { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.toggle('open'); }
+    document.addEventListener('click', function(e){ if (!e.target.closest('.viz-menu')) { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { var d = document.getElementById('vizMenuDropdown'); if (d) d.classList.remove('open'); } });
+
+    // === Theme ===
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t); currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+
+    // === Scroll reveal ===
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('visible'); revealObserver.unobserve(e.target); } }); }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(function(el){ revealObserver.observe(el); });
+
+    // === Progress bar ===
+    var progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', function(){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    }, { passive: true });
+
+    // === Command search/filter ===
+    function filterCommands(q) {
+      q = q.toLowerCase().trim();
+      var groups = document.querySelectorAll('.code-group');
+      var visibleCount = 0;
+      groups.forEach(function(g){
+        var match = g.dataset.search.toLowerCase().indexOf(q) !== -1;
+        g.classList.toggle('search-hidden', !match);
+        if (match) visibleCount++;
+      });
+      document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    // === Copy to clipboard ===
+    function copyCode(btn, id) {
+      var el = document.getElementById(id);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var span = btn.querySelector('span');
+        var prev = span.textContent;
+        btn.classList.add('copied'); span.textContent = '복사됨!';
+        setTimeout(function(){ btn.classList.remove('copied'); span.textContent = prev; }, 1600);
+      }).catch(function(e){ console.error('Copy failed:', e); });
+    }
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu'); menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n){ return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url; a.download = 'ai-model-agent-strategy.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+
+    /* =====================================================
+       DATA
+    ===================================================== */
+    var MODELS = [
+      { name: 'Opus 4.8', slot: 's1', pos: '심층 추론 및 시스템 설계', inp: 15.00, out: 75.00, ctx: '200K', speed: 'slow', use: '복잡한 아키텍처 설계, 난해한 버그 추적', stars: 3 },
+      { name: 'GPT-5.5', slot: 's2', pos: 'SOTA 올라운더', inp: 5.00, out: 15.00, ctx: '256K', speed: 'mid', use: '범용적인 고난도 작업, 기획/로직 검증', stars: 4 },
+      { name: 'Sonnet 4.6', slot: 's3', pos: '코딩의 표준 (가성비+성능)', inp: 3.00, out: 15.00, ctx: '200K', speed: 'fast', use: '주력 코드 생성, 리팩토링, 일상적 개발', stars: 5 },
+      { name: 'Gemini-3.1 Pro', slot: 's4', pos: '초거대 컨텍스트 처리', inp: 2.50, out: 7.50, ctx: '2M+', speed: 'mid', use: '대규모 레거시 코드 분석, 전체 문서 리뷰', stars: 4 },
+      { name: 'Kimi-k2.6-code', slot: 's5', pos: '코드 특화 에이전트', inp: 1.00, out: 3.00, ctx: '128K', speed: 'fast', use: '특정 언어/프레임워크의 집중적인 구현', stars: 3 },
+      { name: 'GLM-5.2', slot: 's6', pos: '비용 효율적인 추론', inp: 0.50, out: 1.50, ctx: '128K', speed: 'fast', use: '보조적인 데이터 처리, 로그 분석', stars: 3 },
+      { name: 'Haiku 4.5', slot: 's7', pos: '초고속 경량 작업', inp: 0.25, out: 1.25, ctx: '100K', speed: 'vfast', use: '단순 텍스트 분류, 에이전트 간 라우팅', stars: 4 }
+    ];
+    var SPEED_LABEL = { slow: '느림', mid: '보통', fast: '빠름', vfast: '매우 빠름' };
+
+    var BENCH_MODELS = ['Opus 4.8','GPT-5.5','Sonnet 4.6','Kimi-k2.6-code','Gemini-3.1 Pro','GLM-5.2','Gemini-3.0-flash','Haiku 4.5'];
+    var BENCH_DATA = {
+      'SWE-bench':  [45.2, 43.8, 38.5, 37.1, 35.0, 25.4, 18.5, 18.0],
+      'HumanEval':  [95.1, 94.0, 92.5, 90.8, 88.2, 85.0, 82.1, 80.5],
+      'MMLU':       [89.5, 88.9, 85.2, 78.5, 86.1, 79.2, 80.5, 77.8],
+      'MATH':       [80.2, 82.5, 75.4, 71.0, 72.8, 65.5, 60.2, 58.4]
+    };
+    var BENCH_SLOTS = { 'SWE-bench': 's1', 'HumanEval': 's3', 'MMLU': 's5', 'MATH': 's6' };
+
+    function renderStars(n) {
+      var s = '';
+      for (var i=0;i<5;i++) s += i < n ? '★' : '<span class="off">★</span>';
+      return s;
+    }
+
+    function renderTable() {
+      var tbody = document.getElementById('specTbody');
+      tbody.innerHTML = MODELS.map(function(m){
+        return '<tr>' +
+          '<td><div class="model-name"><span class="model-dot" style="background:var(--'+m.slot+')"></span>'+m.name+'</div></td>' +
+          '<td>'+m.pos+'</td>' +
+          '<td class="price">$'+m.inp.toFixed(2)+'</td>' +
+          '<td class="price">$'+m.out.toFixed(2)+'</td>' +
+          '<td class="price">'+m.ctx+'</td>' +
+          '<td><span class="speed-pill '+m.speed+'">'+SPEED_LABEL[m.speed]+'</span></td>' +
+          '<td class="text-secondary" style="max-width:260px;">'+m.use+'</td>' +
+          '<td class="stars">'+renderStars(m.stars)+'</td>' +
+        '</tr>';
+      }).join('');
+    }
+    renderTable();
+
+    /* =====================================================
+       CHARTS
+    ===================================================== */
+    var chartsBuilt = false;
+
+    function resetCanvas(id) {
+      var old = document.getElementById(id);
+      if (!old) return null;
+      var parent = old.parentNode;
+      var canvas = document.createElement('canvas');
+      canvas.id = id;
+      parent.replaceChild(canvas, old);
+      return canvas;
+    }
+
+    function getVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+    var priceChartInst = null, benchChartInst = null;
+
+    function buildCharts() {
+      if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+
+      var textColor = getVar('--text-secondary');
+      var gridColor = getVar('--chart-grid');
+      var inputColor = getVar('--s1');
+      var outputColor = getVar('--s8');
+
+      // ---- Price comparison chart ----
+      if (priceChartInst) { try { priceChartInst.destroy(); } catch(e){} }
+      var priceCtx = resetCanvas('priceChart');
+      if (priceCtx) {
+        priceChartInst = new Chart(priceCtx, {
+          type: 'bar',
+          data: {
+            labels: MODELS.map(function(m){ return m.name; }),
+            datasets: [
+              { label: '입력 가격 ($/1M)', data: MODELS.map(function(m){ return m.inp; }), backgroundColor: inputColor, borderRadius: 4, maxBarThickness: 34 },
+              { label: '출력 가격 ($/1M)', data: MODELS.map(function(m){ return m.out; }), backgroundColor: outputColor, borderRadius: 4, maxBarThickness: 34 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 20, right: 20, bottom: 10, left: 10 } },
+            plugins: {
+              legend: { position: 'top', labels: { color: textColor, font: { family: 'Inter', size: 13 }, usePointStyle: true, pointStyle: 'rect' } },
+              tooltip: { enabled: true, mode: 'index', intersect: false, padding: 12, cornerRadius: 8, titleFont: { size: 14 }, bodyFont: { size: 13 },
+                callbacks: { label: function(ctx){ return ctx.dataset.label + ': $' + ctx.parsed.y.toFixed(2); } } }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 12 }, maxRotation: 0 }, grid: { display: false } },
+              y: { ticks: { color: textColor, font: { size: 12 }, callback: function(v){ return '$'+v; } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // ---- Benchmark grouped chart ----
+      if (benchChartInst) { try { benchChartInst.destroy(); } catch(e){} }
+      var benchCtx = resetCanvas('benchChart');
+      if (benchCtx) {
+        var benchKeys = Object.keys(BENCH_DATA);
+        var datasets = benchKeys.map(function(key){
+          return { label: key, data: BENCH_DATA[key], backgroundColor: getVar('--'+BENCH_SLOTS[key]), borderRadius: 4, maxBarThickness: 16 };
+        });
+        benchChartInst = new Chart(benchCtx, {
+          type: 'bar',
+          data: { labels: BENCH_MODELS, datasets: datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 20, right: 20, bottom: 10, left: 10 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: true, mode: 'index', intersect: false, padding: 12, cornerRadius: 8, titleFont: { size: 14 }, bodyFont: { size: 13 },
+                callbacks: { label: function(ctx){ return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%'; } } }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 11 }, maxRotation: 0, autoSkip: false }, grid: { display: false } },
+              y: { max: 100, ticks: { color: textColor, font: { size: 12 }, callback: function(v){ return v+'%'; } }, grid: { color: gridColor } }
+            }
+          }
+        });
+
+        var legendEl = document.getElementById('benchLegend');
+        legendEl.innerHTML = benchKeys.map(function(key){
+          return '<div class="legend-item"><span class="legend-swatch" style="background:var(--'+BENCH_SLOTS[key]+')"></span>'+key+'</div>';
+        }).join('');
+      }
+
+      chartsBuilt = true;
+    }
+
+    function onThemeChange() {
+      chartsBuilt = false;
+      setTimeout(buildCharts, 60);
+    }
+
+    applyTheme(currentTheme);
+    document.addEventListener('DOMContentLoaded', buildCharts);
+    if (document.readyState !== 'loading') buildCharts();
+  </script>
+</body>
+</html>
